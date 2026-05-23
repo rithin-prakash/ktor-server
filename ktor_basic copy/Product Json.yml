@@ -1,0 +1,23 @@
+info:
+  name: Product Json
+  type: http
+  seq: 12
+
+http:
+  method: POST
+  url: http://0.0.0.0:8080/product
+  body:
+    type: json
+    data: |-
+      {
+        "category":"Dessert",
+        "name":"Cake",
+        "price":23
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

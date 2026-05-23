@@ -1,10 +1,12 @@
 package com.example.plugins
 
 import io.ktor.http.HttpMethod
+import io.ktor.http.HttpStatusCode
 import io.ktor.resources.Resource
 import io.ktor.server.application.*
 import io.ktor.server.request.receive
 import io.ktor.server.request.receiveChannel
+import io.ktor.server.request.receiveNullable
 import io.ktor.server.request.receiveStream
 import io.ktor.server.request.receiveText
 import io.ktor.server.resources.delete
@@ -16,6 +18,7 @@ import io.ktor.utils.io.copyAndClose
 import io.ktor.utils.io.copyTo
 import io.ktor.utils.io.readRemaining
 import io.ktor.utils.io.readText
+import kotlinx.serialization.Serializable
 import java.io.File
 import java.io.FileOutputStream
 
@@ -80,8 +83,16 @@ fun Application.configureRouting() {
 
             call.respondText("Upload success")
         }
+
+        post("product") {
+            val product = call.receiveNullable<Product>() ?: return@post call.respond(HttpStatusCode.BadRequest)
+            call.respond(product)
+        }
     }
 }
+
+@Serializable
+data class Product(val name: String, val category: String, val price: Int)
 
 
 fun Route.basicRoutes() {
