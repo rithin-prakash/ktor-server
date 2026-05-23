@@ -10,8 +10,8 @@ import io.ktor.server.routing.*
 
 fun Application.configureRouting() {
 
-    install(RoutingRoot){
-        route(path = "/", HttpMethod.Get){
+    install(RoutingRoot) {
+        route(path = "/", HttpMethod.Get) {
             handle {
                 call.respondText("Hello from routing")
             }
@@ -31,40 +31,74 @@ fun Application.configureRouting() {
             call.respondText("Blogs with id: $id, q1: $q1, q1: $q2")
         }
 
-        get(Regex(".+/test")){
-            call.respondText("Test response")
-        }
+        typeSafeRoutes()
+        dynamicRoutes()
+        accountRoutes()
+    }
+}
+
+fun Route.typeSafeRoutes() {
+    get<Blogs> { blogs ->
+        val sort = blogs.sort
+
+        call.respondText("Sort order $sort")
+    }
+
+    delete<Blogs.Blog> { blog ->
+        val sort = blog.parent.sort
+        val id = blog.id
+        call.respondText("Delete id $id with sort $sort")
+
+    }
+}
+
+fun Route.dynamicRoutes() {
+    get(Regex(".+/test")) {
+        call.respondText("Test response")
+    }
 
 //        api/v1/users
 //        api/v2/users
 //        api/v3/users
 
-        get(Regex("api/(?<apiVersion>v[1-3])/users")){
-            val version = call.pathParameters["apiVersion"]
-            call.respondText("Version is $version")
-        }
-
-        get<Blogs>{ blogs ->
-            val sort = blogs.sort
-
-            call.respondText("Sort order $sort")
-        }
-
-        delete<Blogs.Blog>{ blog ->
-            val sort = blog.parent.sort
-            val id = blog.id
-            call.respondText("Delete id $id with sort $sort")
-
-        }
-
-
+    get(Regex("api/(?<apiVersion>v[1-3])/users")) {
+        val version = call.pathParameters["apiVersion"]
+        call.respondText("Version is $version")
     }
 }
 
-// /blogs/{id}?sort=new
+fun Route.accountRoutes() {
+    // account/user/{id} creating
+    // account/user/{id} deleting
 
+    // account/auth/login
+    //account/auth/signup
+
+    route("accounts") {
+        route("users") {
+
+            get("") {}
+
+            get("{id}") {}
+
+            post("") { }
+
+            delete("") { }
+
+            patch("") { }
+        }
+
+        route("auth") {
+            post("login") { }
+            post("signup") { }
+        }
+    }
+}
+
+
+// /blogs/{id}?sort=new
 @Resource("blogs")
-class Blogs(val sort: String? = "new"){
+class Blogs(val sort: String? = "new") {
 
     @Resource("{id}")
     data class Blog(val parent: Blogs = Blogs(), val id: String)
