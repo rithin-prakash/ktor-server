@@ -3,10 +3,21 @@ package com.example.plugins
 import io.ktor.http.HttpMethod
 import io.ktor.resources.Resource
 import io.ktor.server.application.*
+import io.ktor.server.request.receive
+import io.ktor.server.request.receiveChannel
+import io.ktor.server.request.receiveStream
+import io.ktor.server.request.receiveText
 import io.ktor.server.resources.delete
 import io.ktor.server.resources.get
 import io.ktor.server.response.*
 import io.ktor.server.routing.*
+import io.ktor.util.cio.writeChannel
+import io.ktor.utils.io.copyAndClose
+import io.ktor.utils.io.copyTo
+import io.ktor.utils.io.readRemaining
+import io.ktor.utils.io.readText
+import java.io.File
+import java.io.FileOutputStream
 
 fun Application.configureRouting() {
 
@@ -19,21 +30,71 @@ fun Application.configureRouting() {
     }
 
     routing {
-        get("/") {
-            call.respondText("Hello, World!")
-        }
-
-        get("blogs/{id}") {
-            val id = call.pathParameters["id"]
-            val q1 = call.queryParameters["q1"]
-            val q2 = call.queryParameters["q2"]
-
-            call.respondText("Blogs with id: $id, q1: $q1, q1: $q2")
-        }
-
+        basicRoutes()
         typeSafeRoutes()
         dynamicRoutes()
         accountRoutes()
+
+        post("greet") {
+            val text = call.receiveText()
+            call.respondText("Respond $text")
+        }
+
+        post("channel") {
+            val channel = call.receiveChannel()
+            val text = channel.readRemaining().readText()
+            call.respondText("Channel: $text")
+        }
+
+        post("uploads") {
+            val file = File("uploads/sample.jpg").apply {
+                parentFile?.mkdirs()
+            }
+
+            val byteArray = call.receive<ByteArray>()
+            file.writeBytes(byteArray)
+
+            call.respondText("Upload success")
+        }
+
+        post("uploadsEff") {
+            val file = File("uploads/sample1.jpg").apply {
+                parentFile?.mkdirs()
+            }
+
+            val stream = call.receiveStream()
+            FileOutputStream(file).use { os ->
+                stream.copyTo(os, bufferSize = 16 * 1024)
+            }
+
+            call.respondText("Upload success")
+        }
+
+        post("uploadsMoreEff") {
+            val file = File("uploads/sample3.jpg").apply {
+                parentFile?.mkdirs()
+            }
+
+            val channel = call.receiveChannel()
+            channel.copyAndClose(file.writeChannel())
+
+            call.respondText("Upload success")
+        }
+    }
+}
+
+
+fun Route.basicRoutes() {
+    get("/") {
+        call.respondText("Hello, World!")
+    }
+
+    get("blogs/{id}") {
+        val id = call.pathParameters["id"]
+        val q1 = call.queryParameters["q1"]
+        val q2 = call.queryParameters["q2"]
+
+        call.respondText("Blogs with id: $id, q1: $q1, q1: $q2")
     }
 }
 

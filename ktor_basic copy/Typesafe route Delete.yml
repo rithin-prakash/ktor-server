@@ -5,7 +5,11 @@ info:
 
 http:
   method: DELETE
-  url: http://0.0.0.0:8080/blogs/3
+  url: http://0.0.0.0:8080/blogs/3?sort=all
+  params:
+    - name: sort
+      value: all
+      type: query
   auth: inherit
 
 settings:
