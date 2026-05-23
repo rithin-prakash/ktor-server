@@ -1,0 +1,15 @@
+info:
+  name: Typesafe route Delete
+  type: http
+  seq: 6
+
+http:
+  method: DELETE
+  url: http://0.0.0.0:8080/blogs/3
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

@@ -1,0 +1,19 @@
+info:
+  name: Typesafe route
+  type: http
+  seq: 5
+
+http:
+  method: GET
+  url: http://0.0.0.0:8080/blogs?sort=all
+  params:
+    - name: sort
+      value: all
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
