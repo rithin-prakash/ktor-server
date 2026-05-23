@@ -5,7 +5,14 @@ info:
 
 http:
   method: GET
-  url: http://0.0.0.0:8080/blogs/75
+  url: http://0.0.0.0:8080/blogs/75?q1=latest&q2=asec
+  params:
+    - name: q1
+      value: latest
+      type: query
+    - name: q2
+      value: asec
+      type: query
   auth: inherit
 
 settings:

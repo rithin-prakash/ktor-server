@@ -27,5 +27,18 @@ fun Application.configureRouting() {
 
             call.respondText("Blogs with id: $id, q1: $q1, q1: $q2")
         }
+
+        get(Regex(".+/test")){
+            call.respondText("Test response")
+        }
+
+//        api/v1/users
+//        api/v2/users
+//        api/v3/users
+
+        get(Regex("api/(?<apiVersion>v[1-3])/users")){
+            val version = call.pathParameters["apiVersion"]
+            call.respondText("Version is $version")
+        }
     }
 }
