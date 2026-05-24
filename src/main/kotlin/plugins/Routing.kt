@@ -7,6 +7,7 @@ import io.ktor.server.application.*
 import io.ktor.server.request.receive
 import io.ktor.server.request.receiveChannel
 import io.ktor.server.request.receiveNullable
+import io.ktor.server.request.receiveParameters
 import io.ktor.server.request.receiveStream
 import io.ktor.server.request.receiveText
 import io.ktor.server.resources.delete
@@ -15,7 +16,6 @@ import io.ktor.server.response.*
 import io.ktor.server.routing.*
 import io.ktor.util.cio.writeChannel
 import io.ktor.utils.io.copyAndClose
-import io.ktor.utils.io.copyTo
 import io.ktor.utils.io.readRemaining
 import io.ktor.utils.io.readText
 import kotlinx.serialization.Serializable
@@ -37,57 +37,74 @@ fun Application.configureRouting() {
         typeSafeRoutes()
         dynamicRoutes()
         accountRoutes()
+        postRoutes()
+        formDataRoutes()
 
-        post("greet") {
-            val text = call.receiveText()
-            call.respondText("Respond $text")
+    }
+}
+
+fun Route.formDataRoutes() {
+    post("checkout") {
+        val formData = call.receiveParameters()
+
+        val productId = formData["productId"]
+        val quantity = formData["quantity"]
+
+        call.respondText("Product Id: $productId, Quantity: $quantity")
+
+    }
+}
+
+fun Route.postRoutes() {
+    post("greet") {
+        val text = call.receiveText()
+        call.respondText("Respond $text")
+    }
+
+    post("channel") {
+        val channel = call.receiveChannel()
+        val text = channel.readRemaining().readText()
+        call.respondText("Channel: $text")
+    }
+
+    post("uploads") {
+        val file = File("uploads/sample.jpg").apply {
+            parentFile?.mkdirs()
         }
 
-        post("channel") {
-            val channel = call.receiveChannel()
-            val text = channel.readRemaining().readText()
-            call.respondText("Channel: $text")
+        val byteArray = call.receive<ByteArray>()
+        file.writeBytes(byteArray)
+
+        call.respondText("Upload success")
+    }
+
+    post("uploadsEff") {
+        val file = File("uploads/sample1.jpg").apply {
+            parentFile?.mkdirs()
         }
 
-        post("uploads") {
-            val file = File("uploads/sample.jpg").apply {
-                parentFile?.mkdirs()
-            }
-
-            val byteArray = call.receive<ByteArray>()
-            file.writeBytes(byteArray)
-
-            call.respondText("Upload success")
+        val stream = call.receiveStream()
+        FileOutputStream(file).use { os ->
+            stream.copyTo(os, bufferSize = 16 * 1024)
         }
 
-        post("uploadsEff") {
-            val file = File("uploads/sample1.jpg").apply {
-                parentFile?.mkdirs()
-            }
+        call.respondText("Upload success")
+    }
 
-            val stream = call.receiveStream()
-            FileOutputStream(file).use { os ->
-                stream.copyTo(os, bufferSize = 16 * 1024)
-            }
-
-            call.respondText("Upload success")
+    post("uploadsMoreEff") {
+        val file = File("uploads/sample3.jpg").apply {
+            parentFile?.mkdirs()
         }
 
-        post("uploadsMoreEff") {
-            val file = File("uploads/sample3.jpg").apply {
-                parentFile?.mkdirs()
-            }
+        val channel = call.receiveChannel()
+        channel.copyAndClose(file.writeChannel())
 
-            val channel = call.receiveChannel()
-            channel.copyAndClose(file.writeChannel())
+        call.respondText("Upload success")
+    }
 
-            call.respondText("Upload success")
-        }
-
-        post("product") {
-            val product = call.receiveNullable<Product>() ?: return@post call.respond(HttpStatusCode.BadRequest)
-            call.respond(product)
-        }
+    post("product") {
+        val product = call.receiveNullable<Product>() ?: return@post call.respond(HttpStatusCode.BadRequest)
+        call.respond(product)
     }
 }
 
