@@ -16,6 +16,7 @@ import io.ktor.server.request.receiveNullable
 import io.ktor.server.request.receiveParameters
 import io.ktor.server.request.receiveStream
 import io.ktor.server.request.receiveText
+import io.ktor.server.request.requireHeader
 import io.ktor.server.resources.delete
 import io.ktor.server.resources.get
 import io.ktor.server.response.*
@@ -47,6 +48,19 @@ fun Application.configureRouting() {
         formDataRoutes()
         statusPageRoutes()
         validatedRequests()
+        rateLimitedRoutes()
+    }
+}
+
+fun Route.rateLimitedRoutes() {
+    post("hello") {
+        val retryLimit = call.response.headers["X-RateLimit-Remaining"]
+        call.respondText("hello world, Retry remaining $retryLimit")
+    }
+
+    post("hello1") {
+        val retryLimit = call.response.headers["X-RateLimit-Remaining"]
+        call.respondText("hello world, Retry remaining $retryLimit")
     }
 }
 

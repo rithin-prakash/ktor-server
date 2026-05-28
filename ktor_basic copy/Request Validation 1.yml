@@ -8,7 +8,7 @@ http:
   url: http://0.0.0.0:8080/message
   body:
     type: text
-    data: jnj
+    data: Hello1
   auth: inherit
 
 settings:

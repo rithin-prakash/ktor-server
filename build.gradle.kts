@@ -25,6 +25,7 @@ dependencies {
     implementation(libs.ktor.server.resources)
     implementation(libs.ktor.server.status.pages)
     implementation(libs.ktor.server.request.validation)
+    implementation(libs.ktor.server.rate.limit)
 
     testImplementation(kotlin("test"))
     testImplementation(ktorLibs.server.testHost)

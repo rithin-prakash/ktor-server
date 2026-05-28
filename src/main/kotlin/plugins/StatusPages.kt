@@ -31,5 +31,13 @@ fun Application.configureStatusPages() {
             HttpStatusCode.Unauthorized,
             filePattern = "errors/error#.html"
         )
+
+        status(HttpStatusCode.TooManyRequests) { call, code ->
+            val retryAfter = call.response.headers["Retry-After"]
+            call.respondText(
+                "429: Too many requests. Try after $retryAfter seconds",
+                status = HttpStatusCode.TooManyRequests
+            )
+        }
     }
 }

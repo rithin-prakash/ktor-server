@@ -1,0 +1,18 @@
+info:
+  name: Rate Limit 1
+  type: http
+  seq: 21
+
+http:
+  method: POST
+  url: http://0.0.0.0:8080/hello
+  body:
+    type: text
+    data: ""
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
