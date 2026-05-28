@@ -1,0 +1,21 @@
+info:
+  name: No Product status 404
+  type: http
+  seq: 18
+
+http:
+  method: POST
+  url: http://0.0.0.0:8080/noProduct4
+  body:
+    type: json
+    data: |-
+      {
+        
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

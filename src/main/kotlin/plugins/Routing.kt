@@ -60,6 +60,10 @@ fun Route.statusPageRoutes() {
         call.respond(HttpStatusCode.BadRequest)
     }
 
+    post("noProduct4") {
+        call.respond(HttpStatusCode.NotFound)
+    }
+
 }
 
 fun Route.formDataRoutes() {

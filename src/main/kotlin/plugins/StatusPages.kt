@@ -14,14 +14,16 @@ fun Application.configureStatusPages() {
             call.respondText("500: ${cause.message}", status = HttpStatusCode.InternalServerError)
         }
 
-        status(HttpStatusCode.Unauthorized){call, code ->
+        status(HttpStatusCode.Unauthorized) { call, code ->
             call.respondText("401: Your are not authorized to access this")
         }
 
-        status(HttpStatusCode.BadRequest){call, code ->
+        status(HttpStatusCode.BadRequest) { call, code ->
             call.respondText("400: Check your request")
         }
 
-        statusFile(HttpStatusCode.BadRequest, filePattern = "error.html")
+        statusFile(
+            HttpStatusCode.BadRequest, HttpStatusCode.NotFound, HttpStatusCode.Unauthorized, filePattern = "errors/error#.html"
+        )
     }
 }
