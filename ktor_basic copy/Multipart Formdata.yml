@@ -1,0 +1,29 @@
+info:
+  name: Multipart Formdata
+  type: http
+  seq: 14
+
+http:
+  method: POST
+  url: http://0.0.0.0:8080/multipartdata
+  body:
+    type: multipart-form
+    data:
+      - name: images
+        type: file
+        value:
+          - /Users/rithin/Desktop/Screenshot 2026-01-15 at 12.52.03 AM.png
+      - name: images
+        type: file
+        value:
+          - /Users/rithin/Desktop/Screenshot 2025-12-26 at 8.33.28 PM.png
+      - name: greet
+        type: text
+        value: hello
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

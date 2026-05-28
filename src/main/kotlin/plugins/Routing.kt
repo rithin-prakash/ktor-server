@@ -2,10 +2,14 @@ package com.example.plugins
 
 import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
+import io.ktor.http.content.PartData
+import io.ktor.http.content.forEachPart
 import io.ktor.resources.Resource
 import io.ktor.server.application.*
+import io.ktor.server.http.content.file
 import io.ktor.server.request.receive
 import io.ktor.server.request.receiveChannel
+import io.ktor.server.request.receiveMultipart
 import io.ktor.server.request.receiveNullable
 import io.ktor.server.request.receiveParameters
 import io.ktor.server.request.receiveStream
@@ -52,6 +56,38 @@ fun Route.formDataRoutes() {
 
         call.respondText("Product Id: $productId, Quantity: $quantity")
 
+    }
+
+    post("multipartdata") {
+        val data = call.receiveMultipart(formFieldLimit = 1024 * 1024 * 50) //size limit
+
+        val fields = mutableMapOf<String, MutableList<String>>()
+
+        data.forEachPart { part ->
+
+            when (part) {
+                is PartData.FormItem -> {
+                    val key = part.name ?: return@forEachPart
+                    fields.getOrPut(key) { mutableListOf() }.add(part.value)
+                    part.release()
+                }
+
+                is PartData.FileItem -> {
+                    val key = part.name ?: return@forEachPart
+                    val fileName = part.originalFileName ?: return@forEachPart
+                    fields.getOrPut(key) { mutableListOf() }.add(fileName)
+                    val file = File("uploads/$fileName").apply {
+                        parentFile?.mkdirs()
+                    }
+                    part.provider().copyAndClose(file.writeChannel())
+                    part.release()
+                }
+
+                else -> {}
+            }
+
+        }
+        call.respond(fields)
     }
 }
 
