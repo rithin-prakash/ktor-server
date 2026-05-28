@@ -12,5 +12,9 @@ fun Application.configureStatusPages() {
         exception<Throwable> { call, cause ->
             call.respondText("500: ${cause.message}", status = HttpStatusCode.InternalServerError)
         }
+
+        status(HttpStatusCode.Unauthorized){call, code ->
+            call.respondText("401: Your are not authorized to access this")
+        }
     }
 }

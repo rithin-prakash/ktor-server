@@ -51,6 +51,11 @@ fun Route.statusPageRoutes(){
     post("noProduct"){
         throw Exception("Database error")
     }
+
+    post("noProduct2"){
+        call.respond(HttpStatusCode.Unauthorized)
+    }
+
 }
 
 fun Route.formDataRoutes() {
