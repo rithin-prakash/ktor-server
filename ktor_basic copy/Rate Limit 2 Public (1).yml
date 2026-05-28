@@ -5,7 +5,11 @@ info:
 
 http:
   method: POST
-  url: http://0.0.0.0:8080/public
+  url: http://0.0.0.0:8080/protected?type=admin
+  params:
+    - name: type
+      value: admin
+      type: query
   body:
     type: text
     data: ""
