@@ -4,6 +4,7 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.Application
 import io.ktor.server.application.install
 import io.ktor.server.plugins.statuspages.StatusPages
+import io.ktor.server.plugins.statuspages.statusFile
 import io.ktor.server.response.respondText
 
 fun Application.configureStatusPages() {
@@ -20,5 +21,7 @@ fun Application.configureStatusPages() {
         status(HttpStatusCode.BadRequest){call, code ->
             call.respondText("400: Check your request")
         }
+
+        statusFile(HttpStatusCode.BadRequest, filePattern = "error.html")
     }
 }
