@@ -1,0 +1,18 @@
+info:
+  name: Rate Limit 2 Public
+  type: http
+  seq: 22
+
+http:
+  method: POST
+  url: http://0.0.0.0:8080/public
+  body:
+    type: text
+    data: ""
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

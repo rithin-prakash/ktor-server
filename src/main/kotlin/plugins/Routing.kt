@@ -7,6 +7,8 @@ import io.ktor.http.content.forEachPart
 import io.ktor.resources.Resource
 import io.ktor.server.application.*
 import io.ktor.server.http.content.file
+import io.ktor.server.plugins.ratelimit.RateLimitName
+import io.ktor.server.plugins.ratelimit.rateLimit
 import io.ktor.server.plugins.requestvalidation.RequestValidation
 import io.ktor.server.plugins.requestvalidation.ValidationResult
 import io.ktor.server.request.receive
@@ -61,6 +63,20 @@ fun Route.rateLimitedRoutes() {
     post("hello1") {
         val retryLimit = call.response.headers["X-RateLimit-Remaining"]
         call.respondText("hello world, Retry remaining $retryLimit")
+    }
+
+    rateLimit(RateLimitName("Public")) {
+        post("public") {
+            val retryLimit = call.response.headers["X-RateLimit-Remaining"]
+            call.respondText("hello world, Retry remaining $retryLimit")
+        }
+    }
+
+    rateLimit(RateLimitName("Protected")) {
+        post("protected") {
+            val retryLimit = call.response.headers["X-RateLimit-Remaining"]
+            call.respondText("hello world, Retry remaining $retryLimit")
+        }
     }
 }
 
