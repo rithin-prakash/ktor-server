@@ -7,6 +7,8 @@ import io.ktor.http.content.forEachPart
 import io.ktor.resources.Resource
 import io.ktor.server.application.*
 import io.ktor.server.http.content.file
+import io.ktor.server.plugins.requestvalidation.RequestValidation
+import io.ktor.server.plugins.requestvalidation.ValidationResult
 import io.ktor.server.request.receive
 import io.ktor.server.request.receiveChannel
 import io.ktor.server.request.receiveMultipart
@@ -44,8 +46,54 @@ fun Application.configureRouting() {
         postRoutes()
         formDataRoutes()
         statusPageRoutes()
+        validatedRequests()
     }
 }
+
+
+fun Route.validatedRequests() {
+    post("message") {
+        val msg = call.receive<String>()
+        call.respondText(msg)
+    }
+
+    post<Product>("newProduct") { product ->
+        call.respond(product)
+    }
+
+    route("message1") {
+        install(RequestValidation) {
+            validate<String> { body ->
+                if (body.isBlank()) ValidationResult.Invalid("Data cannot be empty")
+                else if (!body.startsWith("Hello")) ValidationResult.Invalid("Invalid message")
+                else ValidationResult.Valid
+
+            }
+        }
+
+        post {
+            val msg = call.receive<String>()
+            call.respond(msg)
+        }
+    }
+
+    route("message2") {
+        install(RequestValidation) {
+            validate<String> { body ->
+                if (body.isBlank()) ValidationResult.Invalid("Data cannot be empty")
+                else if (!body.startsWith("HI")) ValidationResult.Invalid("Invalid message")
+                else ValidationResult.Valid
+
+            }
+        }
+
+        post {
+            val msg = call.receive<String>()
+            call.respond(msg)
+        }
+    }
+}
+
 
 fun Route.statusPageRoutes() {
     post("noProduct") {

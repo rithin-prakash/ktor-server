@@ -1,17 +1,20 @@
 package com.example.plugins
 
-import io.ktor.http.HttpStatusCode
-import io.ktor.server.application.Application
-import io.ktor.server.application.install
-import io.ktor.server.plugins.statuspages.StatusPages
-import io.ktor.server.plugins.statuspages.statusFile
-import io.ktor.server.response.respondText
+import io.ktor.http.*
+import io.ktor.server.application.*
+import io.ktor.server.plugins.requestvalidation.*
+import io.ktor.server.plugins.statuspages.*
+import io.ktor.server.response.*
 
 fun Application.configureStatusPages() {
     install(StatusPages) {
 
         exception<Throwable> { call, cause ->
             call.respondText("500: ${cause.message}", status = HttpStatusCode.InternalServerError)
+        }
+
+        exception<RequestValidationException> { call, cause ->
+            call.respond(HttpStatusCode.BadRequest, mapOf("errors" to cause.reasons))
         }
 
         status(HttpStatusCode.Unauthorized) { call, code ->
@@ -23,7 +26,10 @@ fun Application.configureStatusPages() {
         }
 
         statusFile(
-            HttpStatusCode.BadRequest, HttpStatusCode.NotFound, HttpStatusCode.Unauthorized, filePattern = "errors/error#.html"
+            HttpStatusCode.BadRequest,
+            HttpStatusCode.NotFound,
+            HttpStatusCode.Unauthorized,
+            filePattern = "errors/error#.html"
         )
     }
 }

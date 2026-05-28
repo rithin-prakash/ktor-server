@@ -24,6 +24,7 @@ dependencies {
     implementation(libs.ktor.serialization.kotlinx.json)
     implementation(libs.ktor.server.resources)
     implementation(libs.ktor.server.status.pages)
+    implementation(libs.ktor.server.request.validation)
 
     testImplementation(kotlin("test"))
     testImplementation(ktorLibs.server.testHost)

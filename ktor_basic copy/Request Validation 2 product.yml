@@ -1,0 +1,23 @@
+info:
+  name: Request Validation 2 product
+  type: http
+  seq: 20
+
+http:
+  method: POST
+  url: http://0.0.0.0:8080/newProduct
+  body:
+    type: json
+    data: |-
+      {
+        "name":"Show",
+        "category":"kjnbkh",
+        "price":99
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
