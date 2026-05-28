@@ -43,7 +43,13 @@ fun Application.configureRouting() {
         accountRoutes()
         postRoutes()
         formDataRoutes()
+        statusPageRoutes()
+    }
+}
 
+fun Route.statusPageRoutes(){
+    post("noProduct"){
+        throw Exception("Database error")
     }
 }
 

@@ -20,6 +20,7 @@ http:
       - name: greet
         type: text
         value: hello
+        contentType: Text
   auth: inherit
 
 settings:
