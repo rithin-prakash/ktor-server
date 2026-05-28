@@ -47,13 +47,17 @@ fun Application.configureRouting() {
     }
 }
 
-fun Route.statusPageRoutes(){
-    post("noProduct"){
+fun Route.statusPageRoutes() {
+    post("noProduct") {
         throw Exception("Database error")
     }
 
-    post("noProduct2"){
+    post("noProduct2") {
         call.respond(HttpStatusCode.Unauthorized)
+    }
+
+    post("noProduct3") {
+        call.respond(HttpStatusCode.BadRequest)
     }
 
 }
