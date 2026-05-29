@@ -66,6 +66,12 @@ fun Application.configureRouting() {
     }
 }
 
+object Immutable : CacheControl(null) {
+    override fun toString(): String {
+        return "immutable"
+    }
+}
+
 fun Route.staticRoutes() {
     staticResources("static", "static") {
         extensions("html")
@@ -86,7 +92,7 @@ fun Route.staticRoutes() {
         cacheControl { file ->
 //            listOf(CacheControl.MaxAge(1000))
             when (file.name) {
-                "index.txt" -> listOf(CacheControl.MaxAge(1000))
+                "index.txt" -> listOf(Immutable, CacheControl.MaxAge(1000))
                 else -> emptyList()
             }
         }

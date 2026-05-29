@@ -5,7 +5,7 @@ info:
 
 http:
   method: GET
-  url: http://0.0.0.0:8080/uploads/sample.jpg
+  url: http://0.0.0.0:8080/uploads/index.txt
   body:
     type: text
     data: ""
