@@ -1,5 +1,6 @@
 package com.example.plugins
 
+import io.ktor.http.CacheControl
 import io.ktor.http.ContentDisposition
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
@@ -79,6 +80,14 @@ fun Route.staticRoutes() {
             when (file.name) {
                 "index.txt" -> ContentType.Text.Html
                 else -> null
+            }
+        }
+
+        cacheControl { file ->
+//            listOf(CacheControl.MaxAge(1000))
+            when (file.name) {
+                "index.txt" -> listOf(CacheControl.MaxAge(1000))
+                else -> emptyList()
             }
         }
     }
