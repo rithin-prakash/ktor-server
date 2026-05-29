@@ -120,6 +120,16 @@ fun Route.responseRoutes() {
         call.response.status(HttpStatusCode(453, description = "Custom Error Status"))
     }
 
+    get("headers") {
+        call.response.headers.append(HttpHeaders.ETag, "EEEEEEE")
+        call.response.header(HttpHeaders.ETag, "FFFFFFFF ")
+
+        call.response.etag("RRRRRR")
+        call.response.header("Custom-Header", "My custom header value")
+        call.respond(HttpStatusCode.OK)
+
+    }
+
 }
 
 fun Route.rateLimitedRoutes() {
