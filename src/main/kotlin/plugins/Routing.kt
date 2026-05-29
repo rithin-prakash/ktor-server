@@ -66,13 +66,20 @@ fun Application.configureRouting() {
 }
 
 fun Route.staticRoutes() {
-    staticResources("static", "static"){
+    staticResources("static", "static") {
         extensions("html")
     }
 
-    staticFiles("uploads", File("uploads")){
+    staticFiles("uploads", File("uploads")) {
         exclude { file ->
             file.path.contains("sample")
+        }
+
+        contentType { file ->
+            when (file.name) {
+                "index.txt" -> ContentType.Text.Html
+                else -> null
+            }
         }
     }
 }
