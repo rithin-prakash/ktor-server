@@ -70,7 +70,11 @@ fun Route.staticRoutes() {
         extensions("html")
     }
 
-    staticFiles("uploads", File("uploads"))
+    staticFiles("uploads", File("uploads")){
+        exclude { file ->
+            file.path.contains("sample")
+        }
+    }
 }
 
 @Serializable
