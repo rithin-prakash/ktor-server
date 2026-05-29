@@ -11,6 +11,7 @@ import io.ktor.resources.Resource
 import io.ktor.server.application.*
 import io.ktor.server.http.content.LocalPathContent
 import io.ktor.server.http.content.file
+import io.ktor.server.http.content.staticResources
 import io.ktor.server.plugins.ratelimit.RateLimitName
 import io.ktor.server.plugins.ratelimit.rateLimit
 import io.ktor.server.plugins.requestvalidation.RequestValidation
@@ -39,14 +40,14 @@ import java.nio.file.Path
 import kotlin.io.path.exists
 
 fun Application.configureRouting() {
-
-    install(RoutingRoot) {
-        route(path = "/", HttpMethod.Get) {
-            handle {
-                call.respondText("Hello from routing")
-            }
-        }
-    }
+//commented for static routes to work
+//    install(RoutingRoot) {
+//        route(path = "/", HttpMethod.Get) {
+//            handle {
+//                call.respondText("Hello from routing")
+//            }
+//        }
+//    }
 
     routing {
         basicRoutes()
@@ -59,7 +60,12 @@ fun Application.configureRouting() {
         validatedRequests()
         rateLimitedRoutes()
         responseRoutes()
+        staticRoutes()
     }
+}
+
+fun Route.staticRoutes() {
+    staticResources("", "static")
 }
 
 @Serializable
@@ -336,9 +342,10 @@ data class Product(val name: String, val category: String, val price: Int)
 
 
 fun Route.basicRoutes() {
-    get("/") {
-        call.respondText("Hello, World!")
-    }
+    //commented for static routes to work
+//    get("/") {
+//        call.respondText("Hello, World!")
+//    }
 
     get("blogs/{id}") {
         val id = call.pathParameters["id"]
