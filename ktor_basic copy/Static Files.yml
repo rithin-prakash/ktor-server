@@ -5,7 +5,7 @@ info:
 
 http:
   method: GET
-  url: http://0.0.0.0:8080/redirect
+  url: http://0.0.0.0:8080/static/index1
   body:
     type: text
     data: ""

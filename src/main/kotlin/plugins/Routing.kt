@@ -11,6 +11,7 @@ import io.ktor.resources.Resource
 import io.ktor.server.application.*
 import io.ktor.server.http.content.LocalPathContent
 import io.ktor.server.http.content.file
+import io.ktor.server.http.content.staticFiles
 import io.ktor.server.http.content.staticResources
 import io.ktor.server.plugins.ratelimit.RateLimitName
 import io.ktor.server.plugins.ratelimit.rateLimit
@@ -68,6 +69,8 @@ fun Route.staticRoutes() {
     staticResources("static", "static"){
         extensions("html")
     }
+
+    staticFiles("uploads", File("uploads"))
 }
 
 @Serializable

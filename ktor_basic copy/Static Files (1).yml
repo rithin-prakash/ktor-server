@@ -1,0 +1,18 @@
+info:
+  name: Static Files (1)
+  type: http
+  seq: 35
+
+http:
+  method: GET
+  url: http://0.0.0.0:8080/uploads/sample.jpg
+  body:
+    type: text
+    data: ""
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
