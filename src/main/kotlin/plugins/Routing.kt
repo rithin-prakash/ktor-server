@@ -127,7 +127,11 @@ fun Route.responseRoutes() {
         call.response.etag("RRRRRR")
         call.response.header("Custom-Header", "My custom header value")
         call.respond(HttpStatusCode.OK)
+    }
 
+    get("cookie") {
+        call.response.cookies.append("new-cokkie", "new cookie value")
+        call.respond(HttpStatusCode.OK)
     }
 
 }
