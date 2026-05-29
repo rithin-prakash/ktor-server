@@ -1,0 +1,28 @@
+info:
+  name: Session Auth Login
+  type: http
+  seq: 42
+
+http:
+  method: POST
+  url: http://0.0.0.0:8080/login
+  headers:
+    - name: WWW-Authenticate
+      value: Digest realm="Access Protected Routes", nonce="9a11f7acd21a3ca7e4386a87a7e73a1a"
+      disabled: true
+  body:
+    type: json
+    data: |-
+      {
+        "username":"admin",
+        "password":"password"
+      }
+  auth:
+    type: bearer
+    token: token1
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

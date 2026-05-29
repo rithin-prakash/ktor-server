@@ -1,52 +1,32 @@
 package com.example.plugins
 
-import io.ktor.http.CacheControl
-import io.ktor.http.ContentDisposition
-import io.ktor.http.ContentType
-import io.ktor.http.HttpHeaders
-import io.ktor.http.HttpMethod
-import io.ktor.http.HttpStatusCode
-import io.ktor.http.content.PartData
-import io.ktor.http.content.forEachPart
-import io.ktor.resources.Resource
+import io.ktor.http.*
+import io.ktor.http.content.*
+import io.ktor.resources.*
 import io.ktor.server.application.*
 import io.ktor.server.auth.UserIdPrincipal
 import io.ktor.server.auth.authenticate
 import io.ktor.server.auth.principal
-import io.ktor.server.http.content.LocalPathContent
-import io.ktor.server.http.content.file
-import io.ktor.server.http.content.react
-import io.ktor.server.http.content.singlePageApplication
-import io.ktor.server.http.content.staticFiles
-import io.ktor.server.http.content.staticResources
-import io.ktor.server.http.content.staticZip
-import io.ktor.server.plugins.ratelimit.RateLimitName
-import io.ktor.server.plugins.ratelimit.rateLimit
-import io.ktor.server.plugins.requestvalidation.RequestValidation
-import io.ktor.server.plugins.requestvalidation.ValidationResult
-import io.ktor.server.request.receive
-import io.ktor.server.request.receiveChannel
-import io.ktor.server.request.receiveMultipart
-import io.ktor.server.request.receiveNullable
-import io.ktor.server.request.receiveParameters
-import io.ktor.server.request.receiveStream
-import io.ktor.server.request.receiveText
-import io.ktor.server.request.requireHeader
-import io.ktor.server.resources.delete
-import io.ktor.server.resources.get
+import io.ktor.server.http.content.*
+import io.ktor.server.plugins.ratelimit.*
+import io.ktor.server.plugins.requestvalidation.*
+import io.ktor.server.request.*
+import io.ktor.server.resources.*
 import io.ktor.server.response.*
 import io.ktor.server.routing.*
-import io.ktor.util.cio.writeChannel
-import io.ktor.utils.io.copyAndClose
-import io.ktor.utils.io.readRemaining
-import io.ktor.utils.io.readText
-import io.netty.handler.codec.http.HttpResponse
+import io.ktor.server.sessions.clear
+import io.ktor.server.sessions.sessions
+import io.ktor.server.sessions.set
+import io.ktor.util.cio.*
+import io.ktor.utils.io.*
 import kotlinx.serialization.Serializable
 import java.io.File
 import java.io.FileOutputStream
 import java.nio.file.Path
 import java.nio.file.Paths
 import kotlin.io.path.exists
+
+val userDb = mutableMapOf<String, String>()
 
 fun Application.configureRouting() {
 //commented for static routes to work
@@ -72,18 +52,60 @@ fun Application.configureRouting() {
         staticRoutes()
 //        basicAuthRoutes()
 //        digestAuthRoutes()
-        bearerAuthRoutes()
+//        bearerAuthRoutes()
+        sessionRoutes()
     }
 }
 
-fun Route.bearerAuthRoutes() {
-    authenticate("bearer-auth") {
-        get("bearer-auth") {
-            val name = call.principal<UserIdPrincipal>()?.name ?: ""
-            call.respondText("Bearer Auth User $name")
+@Serializable
+data class AuthRequest(val username: String, val password: String)
+
+fun Route.sessionRoutes() {
+    post("signup") {
+        val requestData = call.receive<AuthRequest>()
+        if (userDb.contains(requestData.username)) {
+            call.respondText("User already exists")
+        } else {
+            userDb[requestData.username] = requestData.password
+            call.sessions.set(UserSession(requestData.username))
+            call.respondText("Sign up success")
+
+        }
+    }
+
+    post("login") {
+        val requestData = call.receive<AuthRequest>()
+
+        val storesPassword = userDb[requestData.username] ?: return@post call.respondText("User does not exist")
+        if (requestData.password == storesPassword) {
+            call.sessions.set(UserSession(requestData.username))
+            call.respondText("Login Success")
+        } else {
+            call.respondText("Invalid Credentials")
+        }
+    }
+
+    post("logout") {
+        call.sessions.clear<UserSession>()
+        call.respondText("Logout Success")
+    }
+
+    authenticate("session-auth") {
+        get("session-auth") {
+            val name = call.principal<UserSession>()?.userName ?: ""
+            call.respondText("Session Auth User $name")
         }
     }
 }
+
+//fun Route.bearerAuthRoutes() {
+//    authenticate("bearer-auth") {
+//        get("bearer-auth") {
+//            val name = call.principal<UserIdPrincipal>()?.name ?: ""
+//            call.respondText("Bearer Auth User $name")
+//        }
+//    }
+//}
 
 //fun Route.digestAuthRoutes() {
 //    authenticate("digest-auth") {

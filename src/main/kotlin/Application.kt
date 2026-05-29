@@ -10,6 +10,8 @@ import com.example.plugins.configureRequestValidation
 import com.example.plugins.configureResources
 import com.example.plugins.configureRouting
 import com.example.plugins.configureSerialization
+import com.example.plugins.configureSessionAuthentication
+import com.example.plugins.configureSessions
 import com.example.plugins.configureStatusPages
 import io.ktor.server.application.*
 
@@ -22,7 +24,9 @@ fun Application.module() {
     configureRateLimit()
 //    configureBasicAuthentication()
 //    configureDigestAuthentication()
-    configureBearerAuthentication()
+//    configureBearerAuthentication()
+    configureSessions()
+    configureSessionAuthentication()
     configureRouting()
     configureSerialization()
     configureStatusPages()
