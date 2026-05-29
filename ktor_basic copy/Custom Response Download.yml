@@ -1,0 +1,22 @@
+info:
+  name: Custom Response Download
+  type: http
+  seq: 27
+
+http:
+  method: GET
+  url: http://0.0.0.0:8080/download?fileName=sample.mp4
+  params:
+    - name: fileName
+      value: sample.mp4
+      type: query
+  body:
+    type: text
+    data: ""
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

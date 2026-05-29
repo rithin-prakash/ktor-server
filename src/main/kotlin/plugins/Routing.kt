@@ -1,6 +1,8 @@
 package com.example.plugins
 
+import io.ktor.http.ContentDisposition
 import io.ktor.http.ContentType
+import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.content.PartData
@@ -28,6 +30,7 @@ import io.ktor.util.cio.writeChannel
 import io.ktor.utils.io.copyAndClose
 import io.ktor.utils.io.readRemaining
 import io.ktor.utils.io.readText
+import io.netty.handler.codec.http.HttpResponse
 import kotlinx.serialization.Serializable
 import java.io.File
 import java.io.FileOutputStream
@@ -79,6 +82,20 @@ fun Route.responseRoutes() {
         if (!file.exists()) {
             return@get call.respond(HttpStatusCode.NotFound)
         }
+        call.respondFile(file)
+    }
+
+    get("download") {
+        val fileName = call.request.queryParameters["fileName"] ?: return@get call.respond(HttpStatusCode.BadRequest)
+        val file = File("uploads/$fileName")
+        if (!file.exists()) {
+            return@get call.respond(HttpStatusCode.NotFound)
+        }
+        call.response.header(
+            HttpHeaders.ContentDisposition, ContentDisposition.Attachment.withParameter(
+                ContentDisposition.Parameters.FileName, fileName
+            ).toString()
+        )
         call.respondFile(file)
     }
 
