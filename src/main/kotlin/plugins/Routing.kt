@@ -14,6 +14,7 @@ import io.ktor.server.http.content.LocalPathContent
 import io.ktor.server.http.content.file
 import io.ktor.server.http.content.staticFiles
 import io.ktor.server.http.content.staticResources
+import io.ktor.server.http.content.staticZip
 import io.ktor.server.plugins.ratelimit.RateLimitName
 import io.ktor.server.plugins.ratelimit.rateLimit
 import io.ktor.server.plugins.requestvalidation.RequestValidation
@@ -39,6 +40,7 @@ import kotlinx.serialization.Serializable
 import java.io.File
 import java.io.FileOutputStream
 import java.nio.file.Path
+import java.nio.file.Paths
 import kotlin.io.path.exists
 
 fun Application.configureRouting() {
@@ -100,6 +102,8 @@ fun Route.staticRoutes() {
         modify { file, call ->
             call.response.header("FileName", file.name)
         }
+
+        staticZip("zips", "archive", zip = Paths.get("zips/archive.zip"))
     }
 }
 
