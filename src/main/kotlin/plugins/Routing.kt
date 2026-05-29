@@ -112,6 +112,13 @@ fun Route.responseRoutes() {
         call.respond(LocalPathContent(filePath))
     }
 
+    get("status") {
+        call.response.status(HttpStatusCode.OK)
+    }
+
+    get("customStatus") {
+        call.response.status(HttpStatusCode(453, description = "Custom Error Status"))
+    }
 
 }
 
