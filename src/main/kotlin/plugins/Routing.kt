@@ -10,6 +10,7 @@ import io.ktor.http.content.PartData
 import io.ktor.http.content.forEachPart
 import io.ktor.resources.Resource
 import io.ktor.server.application.*
+import io.ktor.server.auth.authenticate
 import io.ktor.server.http.content.LocalPathContent
 import io.ktor.server.http.content.file
 import io.ktor.server.http.content.react
@@ -67,6 +68,16 @@ fun Application.configureRouting() {
         rateLimitedRoutes()
         responseRoutes()
         staticRoutes()
+        basicAuthRoutes()
+    }
+}
+
+fun Route.basicAuthRoutes() {
+
+    authenticate("basic-auth") {
+        get("basic-auth") {
+            call.respondText("Hi User")
+        }
     }
 }
 

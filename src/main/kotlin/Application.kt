@@ -1,6 +1,7 @@
 package com.example
 
 import com.example.plugins.configureAutoHeadResponse
+import com.example.plugins.configureBasicAuthentication
 import com.example.plugins.configurePartialContent
 import com.example.plugins.configureRateLimit
 import com.example.plugins.configureRequestValidation
@@ -17,6 +18,7 @@ fun main(args: Array<String>) {
 fun Application.module() {
     configureResources()
     configureRateLimit()
+    configureBasicAuthentication()
     configureRouting()
     configureSerialization()
     configureStatusPages()

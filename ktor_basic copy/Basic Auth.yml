@@ -1,0 +1,21 @@
+info:
+  name: Basic Auth
+  type: http
+  seq: 38
+
+http:
+  method: GET
+  url: http://0.0.0.0:8080/basic-auth
+  body:
+    type: text
+    data: ""
+  auth:
+    type: basic
+    username: admin
+    password: password
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
