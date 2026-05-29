@@ -11,8 +11,8 @@ http:
     data: ""
   auth:
     type: basic
-    username: admin
-    password: password
+    username: user
+    password: "123"
 
 settings:
   encodeUrl: true
