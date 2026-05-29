@@ -10,7 +10,9 @@ import io.ktor.http.content.PartData
 import io.ktor.http.content.forEachPart
 import io.ktor.resources.Resource
 import io.ktor.server.application.*
+import io.ktor.server.auth.UserIdPrincipal
 import io.ktor.server.auth.authenticate
+import io.ktor.server.auth.principal
 import io.ktor.server.http.content.LocalPathContent
 import io.ktor.server.http.content.file
 import io.ktor.server.http.content.react
@@ -69,17 +71,27 @@ fun Application.configureRouting() {
         responseRoutes()
         staticRoutes()
 //        basicAuthRoutes()
-        digestAuthRoutes()
+//        digestAuthRoutes()
+        bearerAuthRoutes()
     }
 }
 
-fun Route.digestAuthRoutes() {
-    authenticate("digest-auth") {
-        get("digest-auth") {
-            call.respondText("Digest Auth User")
+fun Route.bearerAuthRoutes() {
+    authenticate("bearer-auth") {
+        get("bearer-auth") {
+            val name = call.principal<UserIdPrincipal>()?.name ?: ""
+            call.respondText("Bearer Auth User $name")
         }
     }
 }
+
+//fun Route.digestAuthRoutes() {
+//    authenticate("digest-auth") {
+//        get("digest-auth") {
+//            call.respondText("Digest Auth User")
+//        }
+//    }
+//}
 
 //fun Route.basicAuthRoutes() {
 //

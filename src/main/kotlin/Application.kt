@@ -2,6 +2,7 @@ package com.example
 
 import com.example.plugins.configureAutoHeadResponse
 import com.example.plugins.configureBasicAuthentication
+import com.example.plugins.configureBearerAuthentication
 import com.example.plugins.configureDigestAuthentication
 import com.example.plugins.configurePartialContent
 import com.example.plugins.configureRateLimit
@@ -20,7 +21,8 @@ fun Application.module() {
     configureResources()
     configureRateLimit()
 //    configureBasicAuthentication()
-    configureDigestAuthentication()
+//    configureDigestAuthentication()
+    configureBearerAuthentication()
     configureRouting()
     configureSerialization()
     configureStatusPages()
