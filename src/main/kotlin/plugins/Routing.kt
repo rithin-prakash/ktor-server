@@ -65,7 +65,9 @@ fun Application.configureRouting() {
 }
 
 fun Route.staticRoutes() {
-    staticResources("", "static")
+    staticResources("static", "static"){
+        extensions("html")
+    }
 }
 
 @Serializable
