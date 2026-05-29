@@ -9,6 +9,7 @@ import io.ktor.http.content.PartData
 import io.ktor.http.content.forEachPart
 import io.ktor.resources.Resource
 import io.ktor.server.application.*
+import io.ktor.server.http.content.LocalPathContent
 import io.ktor.server.http.content.file
 import io.ktor.server.plugins.ratelimit.RateLimitName
 import io.ktor.server.plugins.ratelimit.rateLimit
@@ -34,6 +35,8 @@ import io.netty.handler.codec.http.HttpResponse
 import kotlinx.serialization.Serializable
 import java.io.File
 import java.io.FileOutputStream
+import java.nio.file.Path
+import kotlin.io.path.exists
 
 fun Application.configureRouting() {
 
@@ -97,6 +100,16 @@ fun Route.responseRoutes() {
             ).toString()
         )
         call.respondFile(file)
+    }
+
+    get("fileFromPath") {
+        val fileName = call.request.queryParameters["fileName"] ?: return@get call.respond(HttpStatusCode.BadRequest)
+        val filePath = Path.of("uploads/$fileName")
+        if (!filePath.exists()) {
+            return@get call.respond(HttpStatusCode.NotFound)
+        }
+
+        call.respond(LocalPathContent(filePath))
     }
 
 
