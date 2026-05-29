@@ -12,6 +12,8 @@ import io.ktor.resources.Resource
 import io.ktor.server.application.*
 import io.ktor.server.http.content.LocalPathContent
 import io.ktor.server.http.content.file
+import io.ktor.server.http.content.react
+import io.ktor.server.http.content.singlePageApplication
 import io.ktor.server.http.content.staticFiles
 import io.ktor.server.http.content.staticResources
 import io.ktor.server.http.content.staticZip
@@ -104,6 +106,10 @@ fun Route.staticRoutes() {
         }
 
         staticZip("zips", "archive", zip = Paths.get("zips/archive.zip"))
+
+        singlePageApplication {
+            react("react-app-path")
+        }
     }
 }
 
