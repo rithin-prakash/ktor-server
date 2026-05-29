@@ -5,7 +5,7 @@ info:
 
 http:
   method: HEAD
-  url: http://0.0.0.0:8080/headers
+  url: http://0.0.0.0:8080/cookie
   body:
     type: text
     data: ""

@@ -134,6 +134,14 @@ fun Route.responseRoutes() {
         call.respond(HttpStatusCode.OK)
     }
 
+    get("redirect") {
+        call.respondRedirect("moved", permanent = true)
+    }
+
+    get("moved") {
+        call.respondText("Redirected to new route")
+    }
+
 }
 
 fun Route.rateLimitedRoutes() {

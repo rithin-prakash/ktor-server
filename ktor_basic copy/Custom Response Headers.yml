@@ -1,5 +1,5 @@
 info:
-  name: Custom Response Custom Httpstatus (1)
+  name: Custom Response Headers
   type: http
   seq: 31
 
