@@ -68,18 +68,27 @@ fun Application.configureRouting() {
         rateLimitedRoutes()
         responseRoutes()
         staticRoutes()
-        basicAuthRoutes()
+//        basicAuthRoutes()
+        digestAuthRoutes()
     }
 }
 
-fun Route.basicAuthRoutes() {
-
-    authenticate("basic-auth") {
-        get("basic-auth") {
-            call.respondText("Hi User")
+fun Route.digestAuthRoutes() {
+    authenticate("digest-auth") {
+        get("digest-auth") {
+            call.respondText("Digest Auth User")
         }
     }
 }
+
+//fun Route.basicAuthRoutes() {
+//
+//    authenticate("basic-auth") {
+//        get("basic-auth") {
+//            call.respondText("Hi User")
+//        }
+//    }
+//}
 
 object Immutable : CacheControl(null) {
     override fun toString(): String {
