@@ -96,6 +96,10 @@ fun Route.staticRoutes() {
                 else -> emptyList()
             }
         }
+
+        modify { file, call ->
+            call.response.header("FileName", file.name)
+        }
     }
 }
 
