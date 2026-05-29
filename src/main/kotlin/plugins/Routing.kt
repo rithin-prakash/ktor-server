@@ -1,5 +1,6 @@
 package com.example.plugins
 
+import io.ktor.http.ContentType
 import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.content.PartData
@@ -51,7 +52,37 @@ fun Application.configureRouting() {
         statusPageRoutes()
         validatedRequests()
         rateLimitedRoutes()
+        responseRoutes()
     }
+}
+
+@Serializable
+data class ProductResponse(
+    val message: String, val products: List<Product>
+)
+
+fun Route.responseRoutes() {
+    get("helloWorld") {
+        call.respondText("Hello Hello", contentType = ContentType.Text.Plain, status = HttpStatusCode.OK)
+    }
+
+    get("products") {
+        val data = ProductResponse(
+            message = "All Products Loaded",
+            products = List(size = 10) { Product(name = "Orange", category = "Fruits", price = 10) })
+        call.respond(data)
+    }
+
+    get("stream") {
+        val fileName = call.request.queryParameters["fileName"] ?: return@get call.respond(HttpStatusCode.BadRequest)
+        val file = File("uploads/$fileName")
+        if (!file.exists()) {
+            return@get call.respond(HttpStatusCode.NotFound)
+        }
+        call.respondFile(file)
+    }
+
+
 }
 
 fun Route.rateLimitedRoutes() {
