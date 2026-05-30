@@ -1,9 +1,11 @@
 package com.example.plugins
 
+import io.ktor.client.HttpClient
 import io.ktor.http.*
 import io.ktor.http.content.*
 import io.ktor.resources.*
 import io.ktor.server.application.*
+import io.ktor.server.auth.OAuthAccessTokenResponse
 import io.ktor.server.auth.UserIdPrincipal
 import io.ktor.server.auth.authenticate
 import io.ktor.server.auth.jwt.JWTPrincipal
@@ -29,7 +31,7 @@ import kotlin.io.path.exists
 
 val userDb = mutableMapOf<String, String>()
 
-fun Application.configureRouting(config: JWTConfig) {
+fun Application.configureRouting(config: JWTConfig, httpClient: HttpClient) {
 //commented for static routes to work
 //    install(RoutingRoot) {
 //        route(path = "/", HttpMethod.Get) {
@@ -56,6 +58,39 @@ fun Application.configureRouting(config: JWTConfig) {
 //        bearerAuthRoutes()
 //        sessionRoutes()
         jwtAuthRoutes(config)
+        googleOAuthRoutes(config, httpClient)
+    }
+}
+
+fun Route.googleOAuthRoutes(config: JWTConfig, httpClient: HttpClient) {
+
+    authenticate("google-oauth") {
+        get("loginGoogle") {
+            //No Need, Wil redirect to google
+        }
+
+        get("callback") {
+            val principal: OAuthAccessTokenResponse.OAuth2? = call.principal()
+
+            if (principal == null) {
+                call.respondText("Auth Failed", status = HttpStatusCode.Unauthorized)
+                return@get
+            } else {
+                val accessToken = principal.accessToken
+                val userInfo = fetchGoogleUserInfo(httpClient, accessToken)
+
+                println("AccessToken $accessToken")
+                println("UserInfo $userInfo")
+
+                if (userInfo != null) {
+                    userDb[userInfo.userId] = userInfo.email
+                    val token = generateJwtToken(config, userInfo.userId)
+                    call.respond(mapOf("token" to token))
+                } else {
+                    call.respond(HttpStatusCode.InternalServerError)
+                }
+            }
+        }
     }
 }
 
@@ -90,8 +125,9 @@ fun Route.jwtAuthRoutes(config: JWTConfig) {
         get("jwt-auth") {
             val principal = call.principal<JWTPrincipal>()
             val userName = principal?.payload?.getClaim("username")?.asString()
+            val userId = userDb[userName] ?: mapOf("error" to true)
             val expiredAt = principal?.expiresAt?.time?.minus(System.currentTimeMillis())
-            call.respondText("Session Auth User $userName, expired after $expiredAt")
+            call.respondText("Session Auth User $userName, expired after $expiredAt, $userId")
         }
     }
 }

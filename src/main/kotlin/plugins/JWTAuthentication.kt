@@ -2,6 +2,7 @@ package com.example.plugins
 
 import com.auth0.jwt.JWT
 import com.auth0.jwt.algorithms.Algorithm
+import io.ktor.client.HttpClient
 import io.ktor.http.*
 import io.ktor.server.application.*
 import io.ktor.server.auth.*
@@ -10,7 +11,7 @@ import io.ktor.server.response.*
 import kotlinx.serialization.Serializable
 import java.util.*
 
-fun Application.configureJWTAuthentication(config: JWTConfig) {
+fun Application.configureJWTAuthentication(config: JWTConfig, httpClient: HttpClient) {
     install(Authentication) {
         jwt("jwt-auth") {
             realm = config.realm
@@ -33,6 +34,8 @@ fun Application.configureJWTAuthentication(config: JWTConfig) {
                 call.respondText("Token is not valid or expired", status = HttpStatusCode.Unauthorized)
             }
         }
+
+        configureGoogleOAuth(httpClient)
     }
 }
 

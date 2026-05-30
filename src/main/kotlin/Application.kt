@@ -15,7 +15,12 @@ import com.example.plugins.configureSerialization
 import com.example.plugins.configureSessionAuthentication
 import com.example.plugins.configureSessions
 import com.example.plugins.configureStatusPages
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.cio.CIO
+import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.serialization.kotlinx.json.json
 import io.ktor.server.application.*
+import kotlinx.serialization.json.Json
 
 fun main(args: Array<String>) {
     io.ktor.server.netty.EngineMain.main(args)
@@ -38,6 +43,14 @@ fun Application.module() {
         realm = realm
     )
 
+    val httpClient = HttpClient(CIO) {
+        install(ContentNegotiation) {
+            json(Json {
+                ignoreUnknownKeys = true
+            })
+        }
+    }
+
     configureResources()
     configureRateLimit()
 //    configureBasicAuthentication()
@@ -45,8 +58,8 @@ fun Application.module() {
 //    configureBearerAuthentication()
 //    configureSessions()
 //    configureSessionAuthentication()
-    configureJWTAuthentication(config)
-    configureRouting(config)
+    configureJWTAuthentication(config, httpClient)
+    configureRouting(config, httpClient)
     configureSerialization()
     configureStatusPages()
     configureRequestValidation()
