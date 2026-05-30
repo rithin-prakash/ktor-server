@@ -1,0 +1,24 @@
+info:
+  name: JWT Auth Protected
+  type: http
+  seq: 45
+
+http:
+  method: GET
+  url: http://0.0.0.0:8080/jwt-auth
+  headers:
+    - name: WWW-Authenticate
+      value: Digest realm="Access Protected Routes", nonce="9a11f7acd21a3ca7e4386a87a7e73a1a"
+      disabled: true
+  body:
+    type: json
+    data: ""
+  auth:
+    type: bearer
+    token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwOi8vbG9jYWxob3N0OjgwODAiLCJhdWQiOiJodHRwOi8vbG9jYWxob3N0OjgwODAiLCJ1c2VybmFtZSI6ImFkbWluIiwiZXhwIjoxNzgwMjE0MzIwfQ.WlduHCNPnayEBNro8ONKZ_cIJUgUBYXYEAXce06AntM
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

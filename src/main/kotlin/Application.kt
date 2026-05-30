@@ -1,9 +1,11 @@
 package com.example
 
+import com.example.plugins.JWTConfig
 import com.example.plugins.configureAutoHeadResponse
 import com.example.plugins.configureBasicAuthentication
 import com.example.plugins.configureBearerAuthentication
 import com.example.plugins.configureDigestAuthentication
+import com.example.plugins.configureJWTAuthentication
 import com.example.plugins.configurePartialContent
 import com.example.plugins.configureRateLimit
 import com.example.plugins.configureRequestValidation
@@ -20,14 +22,31 @@ fun main(args: Array<String>) {
 }
 
 fun Application.module() {
+
+    val jwt = environment.config.config("ktor.jwt")
+    val realm = jwt.property("realm").getString()
+    val issuer = jwt.property("issuer").getString()
+    val audience = jwt.property("audience").getString()
+    val secret = jwt.property("secret").getString()
+    val expiry = jwt.property("expiry").getString().toLong()
+
+    val config = JWTConfig(
+        expiry = expiry,
+        secret = secret,
+        audience = audience,
+        issuer = issuer,
+        realm = realm
+    )
+
     configureResources()
     configureRateLimit()
 //    configureBasicAuthentication()
 //    configureDigestAuthentication()
 //    configureBearerAuthentication()
-    configureSessions()
-    configureSessionAuthentication()
-    configureRouting()
+//    configureSessions()
+//    configureSessionAuthentication()
+    configureJWTAuthentication(config)
+    configureRouting(config)
     configureSerialization()
     configureStatusPages()
     configureRequestValidation()

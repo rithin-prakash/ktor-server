@@ -6,6 +6,7 @@ import io.ktor.resources.*
 import io.ktor.server.application.*
 import io.ktor.server.auth.UserIdPrincipal
 import io.ktor.server.auth.authenticate
+import io.ktor.server.auth.jwt.JWTPrincipal
 import io.ktor.server.auth.principal
 import io.ktor.server.http.content.*
 import io.ktor.server.plugins.ratelimit.*
@@ -28,7 +29,7 @@ import kotlin.io.path.exists
 
 val userDb = mutableMapOf<String, String>()
 
-fun Application.configureRouting() {
+fun Application.configureRouting(config: JWTConfig) {
 //commented for static routes to work
 //    install(RoutingRoot) {
 //        route(path = "/", HttpMethod.Get) {
@@ -53,50 +54,88 @@ fun Application.configureRouting() {
 //        basicAuthRoutes()
 //        digestAuthRoutes()
 //        bearerAuthRoutes()
-        sessionRoutes()
+//        sessionRoutes()
+        jwtAuthRoutes(config)
+    }
+}
+
+fun Route.jwtAuthRoutes(config: JWTConfig) {
+
+    post("signupJwt") {
+        val requestData = call.receive<AuthRequest>()
+        if (userDb.contains(requestData.username)) {
+            call.respondText("User already exists")
+        } else {
+            userDb[requestData.username] = requestData.password
+            val token = generateJwtToken(config, requestData.username)
+            call.respond(mapOf("token" to token))
+
+        }
+    }
+
+    post("loginJwt") {
+        val requestData = call.receive<AuthRequest>()
+
+        val storesPassword = userDb[requestData.username] ?: return@post call.respondText("User does not exist")
+        if (requestData.password == storesPassword) {
+            val token = generateJwtToken(config, requestData.username)
+            call.respond(mapOf("token" to token))
+        } else {
+            call.respondText("Invalid Credentials")
+        }
+    }
+
+
+    authenticate("jwt-auth") {
+        get("jwt-auth") {
+            val principal = call.principal<JWTPrincipal>()
+            val userName = principal?.payload?.getClaim("username")?.asString()
+            val expiredAt = principal?.expiresAt?.time?.minus(System.currentTimeMillis())
+            call.respondText("Session Auth User $userName, expired after $expiredAt")
+        }
     }
 }
 
 @Serializable
 data class AuthRequest(val username: String, val password: String)
 
-fun Route.sessionRoutes() {
-    post("signup") {
-        val requestData = call.receive<AuthRequest>()
-        if (userDb.contains(requestData.username)) {
-            call.respondText("User already exists")
-        } else {
-            userDb[requestData.username] = requestData.password
-            call.sessions.set(UserSession(requestData.username))
-            call.respondText("Sign up success")
-
-        }
-    }
-
-    post("login") {
-        val requestData = call.receive<AuthRequest>()
-
-        val storesPassword = userDb[requestData.username] ?: return@post call.respondText("User does not exist")
-        if (requestData.password == storesPassword) {
-            call.sessions.set(UserSession(requestData.username))
-            call.respondText("Login Success")
-        } else {
-            call.respondText("Invalid Credentials")
-        }
-    }
-
-    post("logout") {
-        call.sessions.clear<UserSession>()
-        call.respondText("Logout Success")
-    }
-
-    authenticate("session-auth") {
-        get("session-auth") {
-            val name = call.principal<UserSession>()?.userName ?: ""
-            call.respondText("Session Auth User $name")
-        }
-    }
-}
+//fun Route.sessionRoutes() {
+//    post("signup") {
+//        val requestData = call.receive<AuthRequest>()
+//        if (userDb.contains(requestData.username)) {
+//            call.respondText("User already exists")
+//        } else {
+//            userDb[requestData.username] = requestData.password
+//            call.sessions.set(UserSession(requestData.username))
+//            call.respondText("Sign up success")
+//
+//        }
+//    }
+//
+//    post("login") {
+//        val requestData = call.receive<AuthRequest>()
+//
+//        val storesPassword = userDb[requestData.username] ?: return@post call.respondText("User does not exist")
+//        if (requestData.password == storesPassword) {
+//            call.sessions.set(UserSession(requestData.username))
+//            call.respondText("Login Success")
+//        } else {
+//            call.respondText("Invalid Credentials")
+//        }
+//    }
+//
+//    post("logout") {
+//        call.sessions.clear<UserSession>()
+//        call.respondText("Logout Success")
+//    }
+//
+//    authenticate("session-auth") {
+//        get("session-auth") {
+//            val name = call.principal<UserSession>()?.userName ?: ""
+//            call.respondText("Session Auth User $name")
+//        }
+//    }
+//}
 
 //fun Route.bearerAuthRoutes() {
 //    authenticate("bearer-auth") {
