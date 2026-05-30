@@ -11,6 +11,7 @@ import com.example.plugins.configureRateLimit
 import com.example.plugins.configureRequestValidation
 import com.example.plugins.configureResources
 import com.example.plugins.configureRouting
+import com.example.plugins.configureSSE
 import com.example.plugins.configureSerialization
 import com.example.plugins.configureSessionAuthentication
 import com.example.plugins.configureSessions
@@ -59,6 +60,7 @@ fun Application.module() {
 //    configureSessions()
 //    configureSessionAuthentication()
     configureJWTAuthentication(config, httpClient)
+    configureSSE()
     configureRouting(config, httpClient)
     configureSerialization()
     configureStatusPages()

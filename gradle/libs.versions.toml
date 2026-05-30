@@ -17,6 +17,7 @@ ktor-server-auto-head-response = { module = "io.ktor:ktor-server-auto-head-respo
 ktor-server-auth = { module = "io.ktor:ktor-server-auth", version.ref = "ktor-version" }
 ktor-server-sessions = { module = "io.ktor:ktor-server-sessions", version.ref = "ktor-version" }
 ktor-server-auth-jwt = { module = "io.ktor:ktor-server-auth-jwt", version.ref = "ktor-version" }
+ktor-server-sse = { module = "io.ktor:ktor-server-sse", version.ref = "ktor-version" }
 
 ktor-client-core = { module = "io.ktor:ktor-client-core", version.ref = "ktor-version"}
 ktor-client-cio = { module = "io.ktor:ktor-client-cio", version.ref = "ktor-version"}

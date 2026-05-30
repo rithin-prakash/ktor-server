@@ -20,14 +20,18 @@ import io.ktor.server.routing.*
 import io.ktor.server.sessions.clear
 import io.ktor.server.sessions.sessions
 import io.ktor.server.sessions.set
+import io.ktor.server.sse.sse
+import io.ktor.sse.ServerSentEvent
 import io.ktor.util.cio.*
 import io.ktor.utils.io.*
+import kotlinx.coroutines.delay
 import kotlinx.serialization.Serializable
 import java.io.File
 import java.io.FileOutputStream
 import java.nio.file.Path
 import java.nio.file.Paths
 import kotlin.io.path.exists
+import kotlin.time.Duration.Companion.milliseconds
 
 val userDb = mutableMapOf<String, String>()
 
@@ -59,6 +63,17 @@ fun Application.configureRouting(config: JWTConfig, httpClient: HttpClient) {
 //        sessionRoutes()
         jwtAuthRoutes(config)
         googleOAuthRoutes(config, httpClient)
+        sseRoutes()
+    }
+}
+
+fun Route.sseRoutes() {
+
+    sse("events") {
+        repeat(6) {
+            send(ServerSentEvent("Event ${it + 1}"))
+            delay(1000.milliseconds)
+        }
     }
 }
 
