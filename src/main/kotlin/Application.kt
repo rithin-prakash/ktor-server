@@ -16,6 +16,7 @@ import com.example.plugins.configureSerialization
 import com.example.plugins.configureSessionAuthentication
 import com.example.plugins.configureSessions
 import com.example.plugins.configureStatusPages
+import com.example.plugins.configureWebSockets
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.cio.CIO
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
@@ -61,6 +62,7 @@ fun Application.module() {
 //    configureSessionAuthentication()
     configureJWTAuthentication(config, httpClient)
     configureSSE()
+    configureWebSockets()
     configureRouting(config, httpClient)
     configureSerialization()
     configureStatusPages()

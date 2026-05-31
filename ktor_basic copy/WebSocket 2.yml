@@ -1,0 +1,18 @@
+info:
+  name: WebSocket 2
+  type: websocket
+  seq: 50
+
+websocket:
+  url: ws://localhost:8080/chat?username=anagha
+  message:
+    type: json
+    data: |-
+      {
+        "text":"Hi all"
+      }
+  auth: inherit
+
+settings:
+  timeout: 0
+  keepAliveInterval: 0

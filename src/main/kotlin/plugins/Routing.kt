@@ -21,19 +21,30 @@ import io.ktor.server.sessions.clear
 import io.ktor.server.sessions.sessions
 import io.ktor.server.sessions.set
 import io.ktor.server.sse.sse
+import io.ktor.server.websocket.webSocket
 import io.ktor.sse.ServerSentEvent
 import io.ktor.util.cio.*
 import io.ktor.utils.io.*
+import io.ktor.websocket.CloseReason
+import io.ktor.websocket.Frame
+import io.ktor.websocket.WebSocketSession
+import io.ktor.websocket.close
+import io.ktor.websocket.readText
+import io.ktor.websocket.send
+import kotlinx.coroutines.channels.consumeEach
 import kotlinx.coroutines.delay
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
 import java.io.File
 import java.io.FileOutputStream
 import java.nio.file.Path
 import java.nio.file.Paths
+import java.util.concurrent.ConcurrentHashMap
 import kotlin.io.path.exists
 import kotlin.time.Duration.Companion.milliseconds
 
 val userDb = mutableMapOf<String, String>()
+val onlineUsers = ConcurrentHashMap<String, WebSocketSession>()
 
 fun Application.configureRouting(config: JWTConfig, httpClient: HttpClient) {
 //commented for static routes to work
@@ -64,6 +75,40 @@ fun Application.configureRouting(config: JWTConfig, httpClient: HttpClient) {
         jwtAuthRoutes(config)
         googleOAuthRoutes(config, httpClient)
         sseRoutes()
+        webSocketRoutes()
+    }
+}
+
+@Serializable
+data class Message(val text: String, val to: String? = null)
+
+fun Route.webSocketRoutes() {
+    webSocket("chat") {
+        val username = call.request.queryParameters["username"] ?: run {
+            this.close(CloseReason(CloseReason.Codes.CANNOT_ACCEPT, "username is required for establishing connection"))
+            return@webSocket
+        }
+
+        onlineUsers[username] = this
+        send("You are connected")
+        try {
+            incoming.consumeEach { frame ->
+                if (frame is Frame.Text) {
+                    val message = Json.decodeFromString<Message>(frame.readText())
+                    if (message.to.isNullOrBlank()) {
+                        onlineUsers.values.forEach {
+                            it.send("$username: ${message.text}")
+                        }
+                    } else {
+                        val session = onlineUsers[message.to]
+                        session?.send("$username: ${message.text}")
+                    }
+                }
+            }
+        } finally {
+            onlineUsers.remove(username)
+            this.close()
+        }
     }
 }
 

@@ -1,0 +1,15 @@
+info:
+  name: WebSocket 1
+  type: websocket
+  seq: 49
+
+websocket:
+  url: ws://localhost:8080/chat?username=rithin
+  message:
+    type: json
+    data: "{}"
+  auth: inherit
+
+settings:
+  timeout: 0
+  keepAliveInterval: 0

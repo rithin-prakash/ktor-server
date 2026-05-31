@@ -1,0 +1,19 @@
+info:
+  name: WebSocket 3
+  type: websocket
+  seq: 51
+
+websocket:
+  url: ws://localhost:8080/chat?username=adf
+  message:
+    type: json
+    data: |-
+      {
+        "text":"sjfbv",
+        "to":"rithin"
+      }
+  auth: inherit
+
+settings:
+  timeout: 0
+  keepAliveInterval: 0
