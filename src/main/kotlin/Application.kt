@@ -15,6 +15,7 @@ import com.example.plugins.configureSSE
 import com.example.plugins.configureSerialization
 import com.example.plugins.configureSessionAuthentication
 import com.example.plugins.configureSessions
+import com.example.plugins.configureShutdown
 import com.example.plugins.configureStatusPages
 import com.example.plugins.configureWebSockets
 import io.ktor.client.HttpClient
@@ -69,4 +70,5 @@ fun Application.module() {
     configureRequestValidation()
     configurePartialContent()
     configureAutoHeadResponse()
+    configureShutdown()
 }
