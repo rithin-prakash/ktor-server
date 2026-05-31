@@ -5,7 +5,11 @@ info:
 
 http:
   method: GET
-  url: http://0.0.0.0:8080/log2
+  url: http://0.0.0.0:8080/log2?userId=anu
+  params:
+    - name: userId
+      value: anu
+      type: query
   auth: inherit
 
 settings:
