@@ -76,7 +76,15 @@ fun Application.configureRouting(config: JWTConfig, httpClient: HttpClient) {
         googleOAuthRoutes(config, httpClient)
         sseRoutes()
         webSocketRoutes()
+        loggingRoutes()
     }
+}
+
+fun Route.loggingRoutes() {
+    get("log") {
+        call.respondText("Logging now")
+    }
+
 }
 
 @Serializable

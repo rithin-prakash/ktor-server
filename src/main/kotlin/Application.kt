@@ -4,6 +4,7 @@ import com.example.plugins.JWTConfig
 import com.example.plugins.configureAutoHeadResponse
 import com.example.plugins.configureBasicAuthentication
 import com.example.plugins.configureBearerAuthentication
+import com.example.plugins.configureCallLogging
 import com.example.plugins.configureDigestAuthentication
 import com.example.plugins.configureJWTAuthentication
 import com.example.plugins.configurePartialContent
@@ -54,6 +55,7 @@ fun Application.module() {
         }
     }
 
+    configureCallLogging()
     configureResources()
     configureRateLimit()
 //    configureBasicAuthentication()
