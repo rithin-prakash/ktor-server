@@ -85,6 +85,10 @@ fun Route.loggingRoutes() {
         call.respondText("Logging now")
     }
 
+    get("log2") {
+        call.respondText("Logging now")
+    }
+
 }
 
 @Serializable

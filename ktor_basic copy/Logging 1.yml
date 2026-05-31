@@ -5,7 +5,7 @@ info:
 
 http:
   method: GET
-  url: http://0.0.0.0:8080/shutdown
+  url: http://0.0.0.0:8080/log
   auth: inherit
 
 settings:
